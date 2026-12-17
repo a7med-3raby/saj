@@ -1,4 +1,5 @@
-/* SAJ — Your Knowledge Space | Application Logic (Vanilla JS, Zero Dependencies) */
+/* SAJ — Your Knowledge Space
+   Single-page study app. Renders each tab as an HTML string into #app. */
 
 (function () {
   "use strict";
@@ -7,22 +8,39 @@
   const CATALOG = DATA.catalog || [];
   const STORE_KEY = "saj_knowledge_space_v1";
 
-  const ICONS = {
-    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>',
-    book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
-    layers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
-    checkSquare: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
-    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>',
-    sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>',
-    moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
-    arrowRight: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>',
-    arrowLeft: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>',
-    chevronLeft: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>',
-    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>',
-    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
-    flag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>',
-    calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+  const POINTS_PER_MODULE = 20;
+  const POINTS_PER_CORRECT = 15;
+  const HIGH_SCORE_BONUS = 25;
+  const OPTION_KEYS = ["أ", "ب", "ج", "د"];
+
+  // The two subjects that already have content; everything else in CATALOG is a placeholder.
+  const SUBJECTS_UI = {
+    "mental-health": { short: "الصحة النفسية", title: "الصحة النفسية", accent: "mh", unit: "وحدات" },
+    philosophy: { short: "الأصول الفلسفية", title: "الأصول الفلسفية للتربية", accent: "phil", unit: "فصول" },
   };
+
+  // Every icon shares the same stroke style; only the paths differ.
+  const icon = (paths, strokeWidth = 1.75) =>
+    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
+
+  const ICONS = {
+    home: icon('<path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/>'),
+    book: icon('<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>'),
+    layers: icon('<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>'),
+    checkSquare: icon('<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>'),
+    search: icon('<circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/>'),
+    sun: icon('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>'),
+    moon: icon('<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'),
+    arrowRight: icon('<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>'),
+    arrowLeft: icon('<line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>'),
+    chevronLeft: icon('<polyline points="15 18 9 12 15 6"/>'),
+    clock: icon('<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>'),
+    check: icon('<polyline points="20 6 9 17 4 12"/>', 2),
+    flag: icon('<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>'),
+    calendar: icon('<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>'),
+  };
+
+  /* ---------- Persistence ---------- */
 
   function loadState() {
     try {
@@ -36,15 +54,21 @@
           track: ["all", "specialist", "teacher"].includes(parsed.track) ? parsed.track : "all",
         };
       }
-    } catch (_) {}
+    } catch (_) {
+      // Storage can be blocked or corrupted; start fresh instead of breaking the app.
+    }
     return { completed: [], points: 0, attempts: [], dark: false, track: "all" };
   }
 
   function saveState() {
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify(state));
-    } catch (_) {}
+    } catch (_) {
+      // Progress just won't persist (private mode, quota). Nothing else to do.
+    }
   }
+
+  /* ---------- Helpers ---------- */
 
   function esc(val) {
     return String(val ?? "")
@@ -54,6 +78,7 @@
       .replace(/"/g, "&quot;");
   }
 
+  // Fisher–Yates
   function shuffle(list) {
     const arr = list.slice();
     for (let i = arr.length - 1; i > 0; i--) {
@@ -76,14 +101,10 @@
   }
 
   function examSummaryFor(item, track) {
-    if (track === "specialist" && item.examByTrack.specialist) {
-      const e = item.examByTrack.specialist;
-      return `${e.day} ${e.date}`;
-    }
-    if (track === "teacher" && item.examByTrack.teacher) {
-      const e = item.examByTrack.teacher;
-      return `${e.day} ${e.date}`;
-    }
+    const exam = item.examByTrack[track];
+    if (exam) return `${exam.day} ${exam.date}`;
+
+    // Track "all": show one date if both tracks agree, otherwise both.
     const sp = item.examByTrack.specialist;
     const tc = item.examByTrack.teacher;
     if (sp && tc && sp.date === tc.date) return `${sp.day} ${sp.date}`;
@@ -97,18 +118,23 @@
     return CATALOG.filter((item) => item.tracks.includes(track));
   }
 
+  const modulesOf = (subjectId) => DATA.modules.filter((m) => m.subjectId === subjectId);
+  const countDone = (mods) => mods.filter((m) => state.completed.includes(m.id)).length;
+
+  /* ---------- State ---------- */
+
   const state = loadState();
   let currentTab = "home";
   let selectedSubject = "mental-health";
   let subjectsView = "modules"; // "modules" | "schedule"
   let activeModuleId = null;
   let activePlaceholderId = null;
-  let moduleMode = "understand";
+  let moduleMode = "understand"; // "understand" | "memorize" | "test"
   let fcFilter = "all";
   let fcIdx = 0;
   let fcFlipped = false;
 
-  let examConfig = { subject: "all", count: 10, minutes: 10 };
+  const examConfig = { subject: "all", count: 10, minutes: 10 };
   let examSession = null;
   let examTimer = null;
   let examResult = null;
@@ -116,12 +142,19 @@
   let searchQuery = "";
   let searchSubject = "all";
 
+  /* ---------- Chrome (theme, nav) ---------- */
+
   function applyTheme() {
     document.documentElement.classList.toggle("dark", state.dark);
-    const btn = document.getElementById("themeToggle");
-    if (btn) btn.innerHTML = state.dark ? ICONS.sun : ICONS.moon;
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", state.dark ? "#0E1116" : "#F7F7F5");
+
+    const toggle = document.getElementById("themeToggle");
+    if (toggle) toggle.innerHTML = state.dark ? ICONS.sun : ICONS.moon;
+
+    // The in-app toggle overrides the OS preference, so every theme-color tag gets the same value.
+    const color = state.dark ? "#0e1116" : "#f7f7f5";
+    document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+      meta.setAttribute("content", color);
+    });
   }
 
   function hydrateStaticIcons() {
@@ -138,18 +171,18 @@
     });
   }
 
+  /* ---------- Actions (called from inline onclick handlers) ---------- */
+
   window.SAJ = {
-    go(tab, opts) {
+    go(tab, opts = {}) {
       currentTab = tab;
-      if (opts && opts.subject) selectedSubject = opts.subject;
-      if (opts && opts.view) subjectsView = opts.view;
-      if (opts && opts.moduleId) {
+      if (opts.subject) selectedSubject = opts.subject;
+      if (opts.view) subjectsView = opts.view;
+      if (opts.moduleId) {
         activeModuleId = opts.moduleId;
         moduleMode = opts.mode || "understand";
       }
-      if (opts && opts.placeholderId) {
-        activePlaceholderId = opts.placeholderId;
-      }
+      if (opts.placeholderId) activePlaceholderId = opts.placeholderId;
       syncNav();
       window.scrollTo({ top: 0, behavior: "instant" });
       render();
@@ -159,8 +192,6 @@
       const item = CATALOG.find((c) => c.id === id);
       if (!item) return;
       if (item.available) {
-        selectedSubject = id;
-        subjectsView = "modules";
         window.SAJ.go("subjects", { subject: id, view: "modules" });
       } else {
         window.SAJ.go("upcoming", { placeholderId: id });
@@ -191,34 +222,39 @@
 
     toggleComplete(moduleId) {
       const idx = state.completed.indexOf(moduleId);
-      if (idx >= 0) state.completed.splice(idx, 1);
-      else {
+      if (idx >= 0) {
+        state.completed.splice(idx, 1);
+        // Take the points back, otherwise toggling would farm them.
+        state.points = Math.max(0, state.points - POINTS_PER_MODULE);
+      } else {
         state.completed.push(moduleId);
-        state.points += 20;
+        state.points += POINTS_PER_MODULE;
       }
       saveState();
       render();
     },
 
-    answerInline(btn, qid, picked, correct) {
+    answerInline(qid, picked, correct) {
       const card = document.getElementById("mq-" + qid);
       if (!card) return;
+
       card.querySelectorAll(".option").forEach((el, i) => {
         el.disabled = true;
         if (i === correct) el.classList.add("correct");
-        else if (i === picked && picked !== correct) el.classList.add("wrong");
+        else if (i === picked) el.classList.add("wrong");
       });
+
       const q = DATA.questions.find((item) => item.id === qid);
       const box = document.getElementById("mq-exp-" + qid);
-      if (box && q) {
-        const isRight = picked === correct;
-        box.style.display = "block";
-        box.className = "callout " + (isRight ? "mh" : "warn");
-        box.innerHTML =
-          `<span class="callout-label">${isRight ? "إجابة صحيحة" : "إجابة غير صحيحة"}</span>` +
-          `${esc(q.explanationAr)}` +
-          `<div class="muted" style="margin-top:6px;">المصدر: ${esc(q.sourceReference)}</div>`;
-      }
+      if (!box || !q) return;
+
+      const isRight = picked === correct;
+      box.style.display = "block";
+      box.className = "callout " + (isRight ? "mh" : "warn");
+      box.innerHTML =
+        `<span class="callout-label">${isRight ? "إجابة صحيحة" : "إجابة غير صحيحة"}</span>` +
+        `${esc(q.explanationAr)}` +
+        `<div class="muted" style="margin-top:6px;">المصدر: ${esc(q.sourceReference)}</div>`;
     },
 
     setFcFilter(filter) {
@@ -246,18 +282,23 @@
     },
 
     startExam() {
-      let pool = DATA.questions.filter(
+      const pool = DATA.questions.filter(
         (q) => examConfig.subject === "all" || q.subjectId === examConfig.subject
       );
-      pool = shuffle(pool).slice(0, Math.min(examConfig.count, pool.length));
-      const questions = pool.map((q) => {
-        const opts = shuffle(q.optionsAr.map((text, orig) => ({ text, orig })));
-        return {
-          ...q,
-          dispOptions: opts.map((o) => o.text),
-          dispCorrect: opts.findIndex((o) => o.orig === q.correctIndex),
-        };
-      });
+      if (!pool.length) return;
+
+      // Shuffle options per attempt, but remember where the right one ended up.
+      const questions = shuffle(pool)
+        .slice(0, examConfig.count)
+        .map((q) => {
+          const options = shuffle(q.optionsAr.map((text, orig) => ({ text, orig })));
+          return {
+            ...q,
+            dispOptions: options.map((o) => o.text),
+            dispCorrect: options.findIndex((o) => o.orig === q.correctIndex),
+          };
+        });
+
       examSession = {
         questions,
         cur: 0,
@@ -266,17 +307,20 @@
         remaining: examConfig.minutes * 60,
       };
       examResult = null;
-      if (examTimer) clearInterval(examTimer);
+
+      clearInterval(examTimer);
       examTimer = setInterval(() => {
         if (!examSession) {
           clearInterval(examTimer);
           return;
         }
         examSession.remaining -= 1;
+        // Update the clock in place; a full render every second would reset scroll and focus.
         const timerEl = document.getElementById("timerVal");
         if (timerEl) timerEl.textContent = formatTime(examSession.remaining);
         if (examSession.remaining <= 0) window.SAJ.submitExam(true);
       }, 1000);
+
       render();
     },
 
@@ -301,28 +345,31 @@
     submitExam(skipConfirm) {
       if (!examSession) return;
       if (!skipConfirm && !window.confirm("هل تريد تسليم الاختبار الآن؟")) return;
-      if (examTimer) clearInterval(examTimer);
-      const qs = examSession.questions;
+      clearInterval(examTimer);
+
+      const { questions } = examSession;
       let correct = 0;
-      const details = qs.map((q, i) => {
+      const details = questions.map((q, i) => {
         const picked = examSession.answers[i];
         const ok = picked === q.dispCorrect;
         if (ok) correct += 1;
         return { q, picked, ok };
       });
-      const accuracy = Math.round((correct / qs.length) * 100);
-      const pts = correct * 15 + (accuracy >= 80 ? 25 : 0);
+
+      const accuracy = Math.round((correct / questions.length) * 100);
+      const pts = correct * POINTS_PER_CORRECT + (accuracy >= 80 ? HIGH_SCORE_BONUS : 0);
       state.points += pts;
       state.attempts.unshift({
         date: new Date().toISOString(),
         subject: examConfig.subject,
-        total: qs.length,
+        total: questions.length,
         correct,
         accuracy,
         pts,
       });
       saveState();
-      examResult = { details, total: qs.length, correct, accuracy, pts };
+
+      examResult = { details, total: questions.length, correct, accuracy, pts };
       examSession = null;
       render();
     },
@@ -339,16 +386,21 @@
 
     onSearchInput(val) {
       searchQuery = val;
+      // Only swap the results; re-rendering the page would steal focus from the input.
       const box = document.getElementById("searchResults");
       if (box) box.innerHTML = renderSearchList();
     },
   };
 
+  /* ---------- Shared view pieces ---------- */
+
   function getFlashcards(filter) {
     const out = [];
     for (const m of DATA.modules) {
       if (filter !== "all" && m.subjectId !== filter) continue;
-      for (const d of (m.memorize && m.memorize.definitions) || []) {
+      const memorize = m.memorize || {};
+
+      for (const d of memorize.definitions || []) {
         out.push({
           moduleCode: m.code,
           moduleTitle: m.titleAr,
@@ -358,7 +410,7 @@
           simple: d.simplifiedAr || "",
         });
       }
-      for (const c of (m.memorize && m.memorize.confusedConcepts) || []) {
+      for (const c of memorize.confusedConcepts || []) {
         out.push({
           moduleCode: m.code,
           moduleTitle: m.titleAr,
@@ -372,29 +424,69 @@
     return out;
   }
 
+  // "All" plus one button per subject; `action` is the SAJ method to call with the chosen id.
+  function renderSubjectFilter(current, action) {
+    const options = [["all", "الكل"], ...Object.entries(SUBJECTS_UI).map(([id, ui]) => [id, ui.short])];
+    return options
+      .map(
+        ([id, label]) =>
+          `<button class="tab-btn ${current === id ? "active" : ""}" onclick="SAJ.${action}('${id}')">${label}</button>`
+      )
+      .join("");
+  }
+
   function renderTrackTabs() {
-    const spCount = CATALOG.filter((c) => c.tracks.includes("specialist")).length;
-    const tcCount = CATALOG.filter((c) => c.tracks.includes("teacher")).length;
+    const countFor = (track) => CATALOG.filter((c) => c.tracks.includes(track)).length;
+    const tab = (id, label, count) =>
+      `<button class="tab-btn ${state.track === id ? "active" : ""}" onclick="SAJ.setTrack('${id}')">${label} (${count})</button>`;
+
     return `
       <div class="tabs" aria-label="اختيار الشعبة">
-        <button class="tab-btn ${state.track === "all" ? "active" : ""}" onclick="SAJ.setTrack('all')">الكل (${CATALOG.length})</button>
-        <button class="tab-btn ${state.track === "specialist" ? "active" : ""}" onclick="SAJ.setTrack('specialist')">أخصائي تكنولوجيا (${spCount})</button>
-        <button class="tab-btn ${state.track === "teacher" ? "active" : ""}" onclick="SAJ.setTrack('teacher')">معلم حاسب آلي (${tcCount})</button>
+        ${tab("all", "الكل", CATALOG.length)}
+        ${tab("specialist", "أخصائي تكنولوجيا", countFor("specialist"))}
+        ${tab("teacher", "معلم حاسب آلي", countFor("teacher"))}
       </div>
     `;
   }
 
+  function renderSubjectCard(subjectId, mods, doneCount) {
+    const ui = SUBJECTS_UI[subjectId];
+    const item = CATALOG.find((c) => c.id === subjectId);
+    const percent = mods.length ? Math.round((doneCount / mods.length) * 100) : 0;
+    const exam = item ? `امتحان ${examSummaryFor(item, state.track)} · ${item.examTime}` : "";
+
+    return `
+      <article class="subject-card">
+        <div class="row-between">
+          <span class="badge ${ui.accent}">متاحة الآن · ${mods.length} ${ui.unit}</span>
+          <span class="muted">${doneCount} / ${mods.length}</span>
+        </div>
+        <div>
+          <h3 class="subject-title">${ui.title}</h3>
+          <p class="subject-meta">${esc(exam)}</p>
+        </div>
+        <div class="progress-track">
+          <div class="progress-bar ${ui.accent}" style="width:${percent}%"></div>
+        </div>
+        <button class="btn btn-secondary btn-full" onclick="SAJ.openCatalogItem('${subjectId}')">فتح المادة</button>
+      </article>
+    `;
+  }
+
+  /* ---------- Views ---------- */
+
   function renderHome() {
-    const mhMods = DATA.modules.filter((m) => m.subjectId === "mental-health");
-    const philMods = DATA.modules.filter((m) => m.subjectId === "philosophy");
-    const mhDone = mhMods.filter((m) => state.completed.includes(m.id)).length;
-    const philDone = philMods.filter((m) => state.completed.includes(m.id)).length;
-    const totalDone = mhDone + philDone;
-    const avg = state.attempts.length
+    const stats = Object.keys(SUBJECTS_UI).map((id) => {
+      const mods = modulesOf(id);
+      return { id, mods, done: countDone(mods) };
+    });
+    const totalDone = stats.reduce((sum, s) => sum + s.done, 0);
+    const avgAccuracy = state.attempts.length
       ? Math.round(state.attempts.reduce((sum, a) => sum + a.accuracy, 0) / state.attempts.length)
       : null;
 
     const visibleCatalog = filterCatalogByTrack(state.track);
+    const availableCount = visibleCatalog.filter((c) => c.available).length;
     const upcoming = visibleCatalog.filter((c) => !c.available);
 
     return `
@@ -410,11 +502,11 @@
           <div class="metric-lbl">وحدات مكتملة</div>
         </div>
         <div class="metric">
-          <div class="metric-val">2/${visibleCatalog.length}</div>
+          <div class="metric-val">${availableCount}/${visibleCatalog.length}</div>
           <div class="metric-lbl">مواد مفعّلة</div>
         </div>
         <div class="metric">
-          <div class="metric-val">${avg !== null ? avg + "%" : "—"}</div>
+          <div class="metric-val">${avgAccuracy !== null ? avgAccuracy + "%" : "—"}</div>
           <div class="metric-lbl">متوسط الدقة</div>
         </div>
       </div>
@@ -427,35 +519,7 @@
       </div>
 
       <div class="subjects-grid">
-        <article class="subject-card">
-          <div class="row-between">
-            <span class="badge mh">متاحة الآن · 8 وحدات</span>
-            <span class="muted">${mhDone} / ${mhMods.length}</span>
-          </div>
-          <div>
-            <h3 class="subject-title">الصحة النفسية</h3>
-            <p class="subject-meta">امتحان الثلاثاء 2026/12/29 · 1:00 – 2:30</p>
-          </div>
-          <div class="progress-track">
-            <div class="progress-bar mh" style="width:${Math.round((mhDone / mhMods.length) * 100)}%"></div>
-          </div>
-          <button class="btn btn-secondary btn-full" onclick="SAJ.openCatalogItem('mental-health')">فتح المادة</button>
-        </article>
-
-        <article class="subject-card">
-          <div class="row-between">
-            <span class="badge phil">متاحة الآن · 6 فصول</span>
-            <span class="muted">${philDone} / ${philMods.length}</span>
-          </div>
-          <div>
-            <h3 class="subject-title">الأصول الفلسفية للتربية</h3>
-            <p class="subject-meta">امتحان الخميس 2026/12/31 · 1:00 – 2:30</p>
-          </div>
-          <div class="progress-track">
-            <div class="progress-bar phil" style="width:${Math.round((philDone / philMods.length) * 100)}%"></div>
-          </div>
-          <button class="btn btn-secondary btn-full" onclick="SAJ.openCatalogItem('philosophy')">فتح المادة</button>
-        </article>
+        ${stats.map((s) => renderSubjectCard(s.id, s.mods, s.done)).join("")}
       </div>
 
       <div class="actions-row" style="margin-bottom:22px;">
@@ -495,11 +559,10 @@
   function renderScheduleList() {
     const rows = [];
     for (const c of filterCatalogByTrack(state.track)) {
-      const targetTrack =
-        state.track === "all" ? (c.examByTrack.specialist ? "specialist" : "teacher") : state.track;
-      const ex = c.examByTrack[targetTrack];
-      if (!ex) continue;
-      rows.push({ ...c, sortKey: ex.sort, day: ex.day, date: ex.date });
+      const track = state.track === "all" ? (c.examByTrack.specialist ? "specialist" : "teacher") : state.track;
+      const exam = c.examByTrack[track];
+      if (!exam) continue;
+      rows.push({ ...c, sortKey: exam.sort, day: exam.day, date: exam.date });
     }
     rows.sort((a, b) => a.sortKey.localeCompare(b.sortKey));
 
@@ -539,29 +602,35 @@
   }
 
   function renderSubjects() {
-    const mods = DATA.modules.filter((m) => m.subjectId === selectedSubject);
+    const mods = modulesOf(selectedSubject);
     const meta = DATA.subjects[selectedSubject];
     const isMh = selectedSubject === "mental-health";
+    const showSchedule = subjectsView === "schedule";
+
+    const subjectTab = (id) => {
+      const active = !showSchedule && selectedSubject === id;
+      return `<button class="tab-btn ${active ? "active" : ""}" onclick="SAJ.setSubject('${id}')">${SUBJECTS_UI[id].short} (${modulesOf(id).length})</button>`;
+    };
 
     return `
       <section class="page-head">
-        <div class="eyebrow">${subjectsView === "schedule" ? "Exam Schedule" : esc(meta.titleEn)}</div>
-        <h1 class="page-title">${subjectsView === "schedule" ? "جدول الامتحانات والمواد" : esc(meta.titleAr)}</h1>
+        <div class="eyebrow">${showSchedule ? "Exam Schedule" : esc(meta.titleEn)}</div>
+        <h1 class="page-title">${showSchedule ? "جدول الامتحانات والمواد" : esc(meta.titleAr)}</h1>
         <p class="page-desc">${
-          subjectsView === "schedule"
+          showSchedule
             ? "جميع مواد الفرقة الرابعة لائحة حالية لشعبتي أخصائي تكنولوجيا ومعلم حاسب آلي."
             : esc(meta.taglineAr)
         }</p>
       </section>
 
       <div class="tabs">
-        <button class="tab-btn ${subjectsView === "modules" && isMh ? "active" : ""}" onclick="SAJ.setSubject('mental-health')">الصحة النفسية (8)</button>
-        <button class="tab-btn ${subjectsView === "modules" && !isMh ? "active" : ""}" onclick="SAJ.setSubject('philosophy')">الأصول الفلسفية (6)</button>
-        <button class="tab-btn ${subjectsView === "schedule" ? "active" : ""}" onclick="SAJ.setSubjectsView('schedule')">باقي المواد والجدول</button>
+        ${subjectTab("mental-health")}
+        ${subjectTab("philosophy")}
+        <button class="tab-btn ${showSchedule ? "active" : ""}" onclick="SAJ.setSubjectsView('schedule')">باقي المواد والجدول</button>
       </div>
 
       ${
-        subjectsView === "schedule"
+        showSchedule
           ? renderTrackTabs() + renderScheduleList()
           : `
             <div class="callout ${isMh ? "warn" : "phil"}">
@@ -655,7 +724,7 @@
     if (!m) return renderSubjects();
     const done = state.completed.includes(m.id);
     const modQs = DATA.questions.filter((q) => q.moduleId === m.id);
-    const accent = m.subjectId === "mental-health" ? "mh" : "phil";
+    const accent = SUBJECTS_UI[m.subjectId].accent;
 
     let body = "";
     if (moduleMode === "understand") {
@@ -811,8 +880,8 @@
               ${q.optionsAr
                 .map(
                   (opt, oi) => `
-                <button class="option" type="button" onclick="SAJ.answerInline(this,'${q.id}',${oi},${q.correctIndex})">
-                  <span class="opt-key">${["أ", "ب", "ج", "د"][oi]}</span>
+                <button class="option" type="button" onclick="SAJ.answerInline('${q.id}',${oi},${q.correctIndex})">
+                  <span class="opt-key">${OPTION_KEYS[oi]}</span>
                   <span>${esc(opt)}</span>
                 </button>
               `
@@ -856,6 +925,7 @@
     const cards = getFlashcards(fcFilter);
     if (fcIdx >= cards.length) fcIdx = 0;
     const c = cards[fcIdx];
+
     return `
       <section class="page-head">
         <div class="eyebrow">Active Recall</div>
@@ -863,11 +933,7 @@
         <p class="page-desc">تتضمن حاليًا بطاقات الصحة النفسية والأصول الفلسفية للتربية. اضغط على البطاقة لعرض الإجابة.</p>
       </section>
 
-      <div class="tabs">
-        <button class="tab-btn ${fcFilter === "all" ? "active" : ""}" onclick="SAJ.setFcFilter('all')">الكل</button>
-        <button class="tab-btn ${fcFilter === "mental-health" ? "active" : ""}" onclick="SAJ.setFcFilter('mental-health')">الصحة النفسية</button>
-        <button class="tab-btn ${fcFilter === "philosophy" ? "active" : ""}" onclick="SAJ.setFcFilter('philosophy')">الأصول الفلسفية</button>
-      </div>
+      <div class="tabs">${renderSubjectFilter(fcFilter, "setFcFilter")}</div>
 
       <div class="row-between" style="padding:0 2px;">
         <span class="muted">بطاقة ${fcIdx + 1} من ${cards.length}</span>
@@ -890,110 +956,123 @@
   }
 
   function renderExam() {
-    if (examResult) {
-      return `
-        <div class="card" style="text-align:center;">
-          <span class="badge ${examResult.accuracy >= 70 ? "ok" : "warn"}">نتيجة الاختبار</span>
-          <div class="score-big">${examResult.accuracy}%</div>
-          <p class="muted" style="margin:0 0 16px;">إجابات صحيحة: <strong>${examResult.correct}</strong> من <strong>${examResult.total}</strong> · +${examResult.pts} نقطة</p>
-          <div class="actions-row">
-            <button class="btn btn-primary" onclick="SAJ.clearExamResult()">اختبار جديد</button>
-            <button class="btn btn-secondary" onclick="SAJ.clearExamResult();SAJ.go('home')">الرئيسية</button>
-          </div>
-        </div>
+    if (examResult) return renderExamResult();
+    if (examSession) return renderExamSession();
+    return renderExamSetup();
+  }
 
-        <h2 class="section-title">مراجعة الإجابات</h2>
-        ${examResult.details
-          .map(
-            (d, i) => `
-          <div class="card" style="border-inline-start:3px solid ${d.ok ? "var(--ok)" : "var(--err)"};">
-            <div class="row-between" style="margin-bottom:8px;">
-              <span class="badge">سؤال ${i + 1}</span>
-              <span class="badge ${d.ok ? "ok" : "err"}">${d.ok ? "صحيحة" : "خاطئة"}</span>
-            </div>
-            <div style="font-weight:600;font-size:14px;margin-bottom:8px;">${esc(d.q.questionAr)}</div>
-            <div class="muted" style="margin-bottom:4px;">إجابتك: <strong style="color:var(--ink);">${
-              d.picked !== undefined ? esc(d.q.dispOptions[d.picked]) : "لم يتم الاختيار"
-            }</strong></div>
-            <div style="font-size:13px;color:var(--ok);margin-bottom:8px;">الإجابة الصحيحة: <strong>${esc(
-              d.q.dispOptions[d.q.dispCorrect]
-            )}</strong></div>
-            <div class="callout" style="margin:0;">${esc(d.q.explanationAr)}<div class="muted" style="margin-top:4px;">المصدر: ${esc(
-              d.q.sourceReference
-            )}</div></div>
+  function renderExamResult() {
+    return `
+      <div class="card" style="text-align:center;">
+        <span class="badge ${examResult.accuracy >= 70 ? "ok" : "warn"}">نتيجة الاختبار</span>
+        <div class="score-big">${examResult.accuracy}%</div>
+        <p class="muted" style="margin:0 0 16px;">إجابات صحيحة: <strong>${examResult.correct}</strong> من <strong>${examResult.total}</strong> · +${examResult.pts} نقطة</p>
+        <div class="actions-row">
+          <button class="btn btn-primary" onclick="SAJ.clearExamResult()">اختبار جديد</button>
+          <button class="btn btn-secondary" onclick="SAJ.clearExamResult();SAJ.go('home')">الرئيسية</button>
+        </div>
+      </div>
+
+      <h2 class="section-title">مراجعة الإجابات</h2>
+      ${examResult.details
+        .map(
+          (d, i) => `
+        <div class="card" style="border-inline-start:3px solid ${d.ok ? "var(--ok)" : "var(--err)"};">
+          <div class="row-between" style="margin-bottom:8px;">
+            <span class="badge">سؤال ${i + 1}</span>
+            <span class="badge ${d.ok ? "ok" : "err"}">${d.ok ? "صحيحة" : "خاطئة"}</span>
           </div>
+          <div style="font-weight:600;font-size:14px;margin-bottom:8px;">${esc(d.q.questionAr)}</div>
+          <div class="muted" style="margin-bottom:4px;">إجابتك: <strong style="color:var(--ink);">${
+            d.picked !== undefined ? esc(d.q.dispOptions[d.picked]) : "لم يتم الاختيار"
+          }</strong></div>
+          <div style="font-size:13px;color:var(--ok);margin-bottom:8px;">الإجابة الصحيحة: <strong>${esc(
+            d.q.dispOptions[d.q.dispCorrect]
+          )}</strong></div>
+          <div class="callout" style="margin:0;">${esc(d.q.explanationAr)}<div class="muted" style="margin-top:4px;">المصدر: ${esc(
+            d.q.sourceReference
+          )}</div></div>
+        </div>
+      `
+        )
+        .join("")}
+    `;
+  }
+
+  function renderExamSession() {
+    const es = examSession;
+    const q = es.questions[es.cur];
+    const picked = es.answers[es.cur];
+    const flagged = Boolean(es.flags[es.cur]);
+    const isLast = es.cur === es.questions.length - 1;
+
+    return `
+      <div class="card row-between" style="padding:12px 16px;">
+        <strong style="font-size:14px;">السؤال ${es.cur + 1} من ${es.questions.length}</strong>
+        <span class="badge ${es.remaining < 60 ? "err" : ""}">
+          <span class="timer">${ICONS.clock}<span id="timerVal">${formatTime(es.remaining)}</span></span>
+        </span>
+      </div>
+
+      <div class="card">
+        <div class="row-between" style="margin-bottom:12px;">
+          <span class="badge ${SUBJECTS_UI[q.subjectId].accent}">${SUBJECTS_UI[q.subjectId].short}</span>
+          <button class="btn btn-sm ${flagged ? "btn-primary" : "btn-secondary"}" onclick="SAJ.toggleFlag()">
+            ${ICONS.flag}<span>${flagged ? "مُعلّم للمراجعة" : "تعليم"}</span>
+          </button>
+        </div>
+        <div style="font-weight:600;font-size:15px;line-height:1.75;margin-bottom:14px;">${esc(q.questionAr)}</div>
+        ${q.dispOptions
+          .map(
+            (opt, i) => `
+          <button class="option ${picked === i ? "selected" : ""}" type="button" onclick="SAJ.selectExamOption(${i})">
+            <span class="opt-key">${OPTION_KEYS[i]}</span>
+            <span>${esc(opt)}</span>
+          </button>
         `
           )
           .join("")}
-      `;
-    }
-
-    if (examSession) {
-      const es = examSession;
-      const q = es.questions[es.cur];
-      const picked = es.answers[es.cur];
-      const flagged = Boolean(es.flags[es.cur]);
-
-      return `
-        <div class="card row-between" style="padding:12px 16px;">
-          <strong style="font-size:14px;">السؤال ${es.cur + 1} من ${es.questions.length}</strong>
-          <span class="badge ${es.remaining < 60 ? "err" : ""}">
-            <span class="timer">${ICONS.clock}<span id="timerVal">${formatTime(es.remaining)}</span></span>
-          </span>
+        <div class="actions-row" style="margin-top:14px;">
+          <button class="btn btn-secondary" ${es.cur === 0 ? "disabled" : ""} onclick="SAJ.jumpExam(${es.cur - 1})">${ICONS.arrowRight}<span>السابق</span></button>
+          ${
+            isLast
+              ? `<button class="btn btn-success" onclick="SAJ.submitExam(false)">تسليم الاختبار</button>`
+              : `<button class="btn btn-primary" onclick="SAJ.jumpExam(${es.cur + 1})"><span>التالي</span>${ICONS.arrowLeft}</button>`
+          }
         </div>
+      </div>
 
-        <div class="card">
-          <div class="row-between" style="margin-bottom:12px;">
-            <span class="badge ${q.subjectId === "mental-health" ? "mh" : "phil"}">${
-              q.subjectId === "mental-health" ? "الصحة النفسية" : "الأصول الفلسفية"
-            }</span>
-            <button class="btn btn-sm ${flagged ? "btn-primary" : "btn-secondary"}" onclick="SAJ.toggleFlag()">
-              ${ICONS.flag}<span>${flagged ? "مُعلّم للمراجعة" : "تعليم"}</span>
-            </button>
-          </div>
-          <div style="font-weight:600;font-size:15px;line-height:1.75;margin-bottom:14px;">${esc(q.questionAr)}</div>
-          ${q.dispOptions
-            .map(
-              (opt, i) => `
-            <button class="option ${picked === i ? "selected" : ""}" type="button" onclick="SAJ.selectExamOption(${i})">
-              <span class="opt-key">${["أ", "ب", "ج", "د"][i]}</span>
-              <span>${esc(opt)}</span>
-            </button>
-          `
-            )
+      <div class="card">
+        <div class="row-between">
+          <span class="muted">خريطة الأسئلة</span>
+          <button class="btn btn-danger btn-sm" onclick="SAJ.submitExam(false)">إنهاء وتسليم</button>
+        </div>
+        <div class="q-grid">
+          ${es.questions
+            .map((_, i) => {
+              const cls = ["q-dot"];
+              if (i === es.cur) cls.push("current");
+              if (es.flags[i]) cls.push("flagged");
+              else if (es.answers[i] !== undefined) cls.push("answered");
+              return `<button class="${cls.join(" ")}" type="button" onclick="SAJ.jumpExam(${i})">${i + 1}</button>`;
+            })
             .join("")}
-          <div class="actions-row" style="margin-top:14px;">
-            <button class="btn btn-secondary" ${es.cur === 0 ? "disabled" : ""} onclick="SAJ.jumpExam(${es.cur - 1})">${ICONS.arrowRight}<span>السابق</span></button>
-            ${
-              es.cur < es.questions.length - 1
-                ? `<button class="btn btn-primary" onclick="SAJ.jumpExam(${es.cur + 1})"><span>التالي</span>${ICONS.arrowLeft}</button>`
-                : `<button class="btn btn-success" onclick="SAJ.submitExam(false)">تسليم الاختبار</button>`
-            }
-          </div>
         </div>
+      </div>
+    `;
+  }
 
-        <div class="card">
-          <div class="row-between">
-            <span class="muted">خريطة الأسئلة</span>
-            <button class="btn btn-danger btn-sm" onclick="SAJ.submitExam(false)">إنهاء وتسليم</button>
-          </div>
-          <div class="q-grid">
-            ${es.questions
-              .map((_, i) => {
-                const cls = ["q-dot"];
-                if (i === es.cur) cls.push("current");
-                if (es.flags[i]) cls.push("flagged");
-                else if (es.answers[i] !== undefined) cls.push("answered");
-                return `<button class="${cls.join(" ")}" type="button" onclick="SAJ.jumpExam(${i})">${i + 1}</button>`;
-              })
-              .join("")}
-          </div>
-        </div>
-      `;
-    }
+  function renderExamSetup() {
+    const countFor = (subjectId) => DATA.questions.filter((q) => q.subjectId === subjectId).length;
+    const selected = (key, value) => (examConfig[key] === value ? "selected" : "");
+    const numberOptions = (key, label) =>
+      [5, 10, 15, 20, 30]
+        .map((n) => `<option value="${n}" ${selected(key, n)}>${n} ${label}</option>`)
+        .join("");
 
-    const mhCount = DATA.questions.filter((q) => q.subjectId === "mental-health").length;
-    const philCount = DATA.questions.filter((q) => q.subjectId === "philosophy").length;
+    const subjectOptions = Object.entries(SUBJECTS_UI)
+      .map(([id, ui]) => `<option value="${id}" ${selected("subject", id)}>${ui.short} (${countFor(id)} سؤال)</option>`)
+      .join("");
 
     return `
       <section class="page-head">
@@ -1006,9 +1085,8 @@
         <div class="field">
           <label class="label" for="examSubj">المادة</label>
           <select id="examSubj" class="select" onchange="SAJ.setExamConfig('subject', this.value)">
-            <option value="all" ${examConfig.subject === "all" ? "selected" : ""}>المادتان المفعّلتان معًا (${DATA.questions.length} سؤال)</option>
-            <option value="mental-health" ${examConfig.subject === "mental-health" ? "selected" : ""}>الصحة النفسية (${mhCount} سؤال)</option>
-            <option value="philosophy" ${examConfig.subject === "philosophy" ? "selected" : ""}>الأصول الفلسفية (${philCount} سؤال)</option>
+            <option value="all" ${selected("subject", "all")}>المادتان المفعّلتان معًا (${DATA.questions.length} سؤال)</option>
+            ${subjectOptions}
           </select>
         </div>
 
@@ -1016,17 +1094,13 @@
           <div>
             <label class="label" for="examCount">عدد الأسئلة</label>
             <select id="examCount" class="select" onchange="SAJ.setExamConfig('count', this.value)">
-              ${[5, 10, 15, 20, 30]
-                .map((n) => `<option value="${n}" ${examConfig.count === n ? "selected" : ""}>${n} سؤال</option>`)
-                .join("")}
+              ${numberOptions("count", "سؤال")}
             </select>
           </div>
           <div>
             <label class="label" for="examMinutes">المدة</label>
             <select id="examMinutes" class="select" onchange="SAJ.setExamConfig('minutes', this.value)">
-              ${[5, 10, 15, 20, 30]
-                .map((n) => `<option value="${n}" ${examConfig.minutes === n ? "selected" : ""}>${n} دقيقة</option>`)
-                .join("")}
+              ${numberOptions("minutes", "دقيقة")}
             </select>
           </div>
         </div>
@@ -1040,14 +1114,15 @@
               <h2 class="section-title">سجل المحاولات</h2>
               ${state.attempts
                 .slice(0, 5)
-                .map(
-                  (a) => `
+                .map((a) => {
+                  const name = a.subject === "all" ? "اختبار شامل" : SUBJECTS_UI[a.subject].short;
+                  return `
                 <div class="row-between" style="padding:10px 0;border-bottom:1px solid var(--border);font-size:13.5px;">
-                  <span>${a.subject === "all" ? "اختبار شامل" : a.subject === "mental-health" ? "الصحة النفسية" : "الأصول الفلسفية"} (${a.correct}/${a.total})</span>
+                  <span>${name} (${a.correct}/${a.total})</span>
                   <span class="badge ${a.accuracy >= 70 ? "ok" : "warn"}">${a.accuracy}%</span>
                 </div>
-              `
-                )
+              `;
+                })
                 .join("")}
             </div>`
           : ""
@@ -1055,42 +1130,45 @@
     `;
   }
 
-  function runSearch(q, subj) {
-    const clean = q.trim().toLowerCase();
+  /* ---------- Search ---------- */
+
+  // Counts how many query terms appear in the text; 0 means no match.
+  function termScore(text, terms) {
+    const hay = text.toLowerCase();
+    return terms.reduce((score, term) => score + (hay.includes(term) ? 1 : 0), 0);
+  }
+
+  function runSearch(query, subjectId) {
+    const clean = query.trim().toLowerCase();
     if (clean.length < 2) return [];
     const terms = clean.split(/\s+/).filter((t) => t.length >= 2);
     const hits = [];
+
     for (const m of DATA.modules) {
-      if (subj !== "all" && m.subjectId !== subj) continue;
+      if (subjectId !== "all" && m.subjectId !== subjectId) continue;
+      const base = { moduleId: m.id, code: m.code, subjectId: m.subjectId, source: m.sourceLabelAr };
+
       for (const s of (m.understand && m.understand.sections) || []) {
-        const hay = `${s.titleAr} ${s.academicContentAr} ${s.egyptianExplanationAr || ""}`.toLowerCase();
-        let score = 0;
-        for (const t of terms) if (hay.includes(t)) score += 1;
+        const score = termScore(`${s.titleAr} ${s.academicContentAr} ${s.egyptianExplanationAr || ""}`, terms);
         if (score > 0) {
           hits.push({
+            ...base,
             score,
-            moduleId: m.id,
-            code: m.code,
-            subjectId: m.subjectId,
             title: s.titleAr,
             snippet: (s.egyptianExplanationAr || s.academicContentAr).slice(0, 210),
-            source: m.sourceLabelAr,
           });
         }
       }
+
+      // Definitions get a small boost so a direct term match outranks a passing mention.
       for (const d of (m.memorize && m.memorize.definitions) || []) {
-        const hay = `${d.termAr} ${d.definitionAr} ${d.simplifiedAr || ""}`.toLowerCase();
-        let score = 0;
-        for (const t of terms) if (hay.includes(t)) score += 1;
+        const score = termScore(`${d.termAr} ${d.definitionAr} ${d.simplifiedAr || ""}`, terms);
         if (score > 0) {
           hits.push({
+            ...base,
             score: score + 0.5,
-            moduleId: m.id,
-            code: m.code,
-            subjectId: m.subjectId,
             title: `تعريف: ${d.termAr}`,
             snippet: d.definitionAr.slice(0, 210),
-            source: m.sourceLabelAr,
           });
         }
       }
@@ -1111,7 +1189,7 @@
         (r) => `
       <button class="module-row" type="button" style="display:block;" onclick="SAJ.go('module',{moduleId:'${r.moduleId}',mode:'understand'})">
         <div class="row-between" style="margin-bottom:6px;">
-          <span class="badge ${r.subjectId === "mental-health" ? "mh" : "phil"}">${esc(r.code)}</span>
+          <span class="badge ${SUBJECTS_UI[r.subjectId].accent}">${esc(r.code)}</span>
           <span class="muted">${esc(r.source)}</span>
         </div>
         <div class="module-name">${esc(r.title)}</div>
@@ -1132,27 +1210,29 @@
 
       <div class="card">
         <input class="input" type="search" placeholder="اكتب مصطلحًا أو مفهومًا للبحث..." value="${esc(searchQuery)}" oninput="SAJ.onSearchInput(this.value)" />
-        <div class="tabs" style="margin-top:12px;margin-bottom:0;">
-          <button class="tab-btn ${searchSubject === "all" ? "active" : ""}" onclick="SAJ.setSearchSubject('all')">الكل</button>
-          <button class="tab-btn ${searchSubject === "mental-health" ? "active" : ""}" onclick="SAJ.setSearchSubject('mental-health')">الصحة النفسية</button>
-          <button class="tab-btn ${searchSubject === "philosophy" ? "active" : ""}" onclick="SAJ.setSearchSubject('philosophy')">الأصول الفلسفية</button>
-        </div>
+        <div class="tabs" style="margin-top:12px;margin-bottom:0;">${renderSubjectFilter(searchSubject, "setSearchSubject")}</div>
       </div>
 
       <div id="searchResults">${renderSearchList()}</div>
     `;
   }
 
+  /* ---------- Render + boot ---------- */
+
+  const VIEWS = {
+    home: renderHome,
+    subjects: renderSubjects,
+    upcoming: renderUpcoming,
+    module: renderModule,
+    flashcards: renderFlashcards,
+    exam: renderExam,
+    search: renderSearch,
+  };
+
   function render() {
     const app = document.getElementById("app");
-    if (!app) return;
-    if (currentTab === "home") app.innerHTML = renderHome();
-    else if (currentTab === "subjects") app.innerHTML = renderSubjects();
-    else if (currentTab === "upcoming") app.innerHTML = renderUpcoming();
-    else if (currentTab === "module") app.innerHTML = renderModule();
-    else if (currentTab === "flashcards") app.innerHTML = renderFlashcards();
-    else if (currentTab === "exam") app.innerHTML = renderExam();
-    else if (currentTab === "search") app.innerHTML = renderSearch();
+    const view = VIEWS[currentTab];
+    if (app && view) app.innerHTML = view();
   }
 
   document.getElementById("themeToggle").addEventListener("click", () => {
@@ -1162,9 +1242,9 @@
   });
 
   document.getElementById("dirToggle").addEventListener("click", (e) => {
-    const isRtl = document.documentElement.dir !== "ltr";
-    document.documentElement.dir = isRtl ? "ltr" : "rtl";
-    e.currentTarget.textContent = isRtl ? "RTL" : "LTR";
+    const wasRtl = document.documentElement.dir !== "ltr";
+    document.documentElement.dir = wasRtl ? "ltr" : "rtl";
+    e.currentTarget.textContent = wasRtl ? "RTL" : "LTR";
   });
 
   document.getElementById("brandLink").addEventListener("click", (e) => {
