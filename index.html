@@ -1,6 +1,83 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#F7F7F5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="SAJ — منصة دراسية أكاديمية لمادتي الصحة النفسية والأصول الفلسفية للتربية.">
+  <title>SAJ — Your Knowledge Space.</title>
+
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="#home" class="brand" id="brandLink" aria-label="SAJ — الصفحة الرئيسية">
+          <img src="logo.svg" alt="" class="brand-logo" width="36" height="36">
+          <div class="brand-text">
+            <span class="brand-name">SAJ</span>
+            <span class="brand-tagline">Your Knowledge Space.</span>
+          </div>
+        </a>
+
+        <nav class="desktop-nav" aria-label="التنقل الرئيسي">
+          <button type="button" class="dnav-btn active" data-tab="home">الرئيسية</button>
+          <button type="button" class="dnav-btn" data-tab="subjects">المواد</button>
+          <button type="button" class="dnav-btn" data-tab="flashcards">البطاقات</button>
+          <button type="button" class="dnav-btn" data-tab="exam">الاختبارات</button>
+          <button type="button" class="dnav-btn" data-tab="search">البحث</button>
+        </nav>
+
+        <div class="topbar-actions">
+          <button type="button" class="tool-btn" id="dirToggle" title="تبديل اتجاه النص">LTR</button>
+          <button type="button" class="tool-btn icon-only" id="themeToggle" aria-label="تبديل الوضع الليلي" title="تبديل المظهر"></button>
+        </div>
+      </div>
+    </header>
+
+    <!-- script.js يرسم المحتوى هنا حسب التبويب الحالي -->
+    <main class="main" id="app">
+      <noscript>المنصة تحتاج تفعيل JavaScript عشان تشتغل.</noscript>
+    </main>
+
+    <!-- الأيقونات بتتحقن من script.js عن طريق data-icon -->
+    <nav class="bottom-nav" aria-label="التنقل السفلي">
+      <button type="button" class="bnav-btn active" data-tab="home">
+        <span class="bnav-icon" data-icon="home" aria-hidden="true"></span>
+        <span>الرئيسية</span>
+      </button>
+      <button type="button" class="bnav-btn" data-tab="subjects">
+        <span class="bnav-icon" data-icon="book" aria-hidden="true"></span>
+        <span>المواد</span>
+      </button>
+      <button type="button" class="bnav-btn" data-tab="flashcards">
+        <span class="bnav-icon" data-icon="layers" aria-hidden="true"></span>
+        <span>البطاقات</span>
+      </button>
+      <button type="button" class="bnav-btn" data-tab="exam">
+        <span class="bnav-icon" data-icon="checkSquare" aria-hidden="true"></span>
+        <span>الاختبارات</span>
+      </button>
+      <button type="button" class="bnav-btn" data-tab="search">
+        <span class="bnav-icon" data-icon="search" aria-hidden="true"></span>
+        <span>البحث</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- الترتيب مهم: script.js بيعتمد على data.js -->
+  <script src="data.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html><!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#F7F7F5" />
