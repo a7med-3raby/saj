@@ -1,4 +1,4 @@
-/* SAJ — Your Knowledge Space | Refined Editorial Design System */
+/* SAJ — Your Knowledge Space | Styles */
 
 :root {
   --bg: #f7f7f5;
@@ -14,6 +14,7 @@
   --accent-hover: #1e293b;
   --accent-ink: #ffffff;
 
+  /* Subject colors: mh = mental health, phil = philosophy */
   --mh: #0f766e;
   --mh-soft: #f0fdfa;
   --mh-border: #ccfbf1;
@@ -84,7 +85,6 @@
 
 *, *::before, *::after {
   box-sizing: border-box;
-  -webkit-tap-highlight-color: transparent;
 }
 
 html, body {
@@ -96,6 +96,7 @@ html, body {
   font-size: 15px;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
 }
 
 button, input, select {
@@ -103,13 +104,20 @@ button, input, select {
   color: inherit;
 }
 
+:focus-visible {
+  outline: 2px solid var(--ink-secondary);
+  outline-offset: 2px;
+}
+
 .shell {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
 }
 
-/* Header */
+/* ---------- Header ---------- */
+
 .topbar {
   position: sticky;
   top: 0;
@@ -182,11 +190,7 @@ button, input, select {
   transition: background 140ms ease, color 140ms ease;
 }
 
-.dnav-btn:hover {
-  background: var(--surface-subtle);
-  color: var(--ink);
-}
-
+.dnav-btn:hover,
 .dnav-btn.active {
   background: var(--surface-subtle);
   color: var(--ink);
@@ -229,14 +233,14 @@ button, input, select {
 
 .tool-btn svg,
 .bnav-icon svg,
-.btn svg,
-.inline-ico svg {
+.btn svg {
   width: 17px;
   height: 17px;
   display: block;
 }
 
-/* Main */
+/* ---------- Layout ---------- */
+
 .main {
   width: 100%;
   max-width: 920px;
@@ -245,7 +249,6 @@ button, input, select {
   flex: 1;
 }
 
-/* Editorial Header */
 .page-head {
   padding: 8px 0 18px;
   border-bottom: 1px solid var(--border);
@@ -277,7 +280,6 @@ button, input, select {
   max-width: 640px;
 }
 
-/* Metrics */
 .metrics {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -299,7 +301,6 @@ button, input, select {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
-  color: var(--ink);
 }
 
 .metric-lbl {
@@ -308,7 +309,6 @@ button, input, select {
   margin-top: 4px;
 }
 
-/* Grid helpers */
 .subjects-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -335,7 +335,8 @@ button, input, select {
   gap: 10px;
 }
 
-/* Cards */
+/* ---------- Cards ---------- */
+
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -390,7 +391,8 @@ button, input, select {
 .progress-bar.mh { background: var(--mh); }
 .progress-bar.phil { background: var(--phil); }
 
-/* Badges */
+/* ---------- Badges ---------- */
+
 .badge {
   display: inline-flex;
   align-items: center;
@@ -411,7 +413,8 @@ button, input, select {
 .badge.warn { background: var(--warn-soft); border-color: var(--warn-border); color: var(--warn); }
 .badge.err { background: var(--err-soft); border-color: var(--err-border); color: var(--err); }
 
-/* Buttons */
+/* ---------- Buttons ---------- */
+
 .btn {
   display: inline-flex;
   align-items: center;
@@ -477,7 +480,8 @@ button, input, select {
   width: 100%;
 }
 
-/* Segmented Tabs */
+/* ---------- Segmented tabs ---------- */
+
 .tabs {
   display: flex;
   gap: 4px;
@@ -507,7 +511,8 @@ button, input, select {
   box-shadow: var(--shadow-xs);
 }
 
-/* Notice & Callouts */
+/* ---------- Callouts ---------- */
+
 .callout {
   border-radius: var(--radius-md);
   padding: 13px 15px;
@@ -547,7 +552,8 @@ button, input, select {
   display: block;
 }
 
-/* Module List */
+/* ---------- Module list ---------- */
+
 .module-row {
   width: 100%;
   text-align: start;
@@ -600,7 +606,8 @@ button, input, select {
   display: block;
 }
 
-/* Content Typography */
+/* ---------- Content typography ---------- */
+
 .section-title {
   font-size: 15.5px;
   font-weight: 700;
@@ -657,7 +664,8 @@ button, input, select {
   text-decoration: underline;
 }
 
-/* Tables */
+/* ---------- Comparison tables ---------- */
+
 .table-wrap {
   overflow-x: auto;
   margin-top: 8px;
@@ -672,7 +680,8 @@ table.cmp {
   min-width: 440px;
 }
 
-table.cmp th, table.cmp td {
+table.cmp th,
+table.cmp td {
   padding: 9px 11px;
   text-align: start;
   vertical-align: top;
@@ -681,7 +690,8 @@ table.cmp th, table.cmp td {
   line-height: 1.55;
 }
 
-table.cmp th:last-child, table.cmp td:last-child {
+table.cmp th:last-child,
+table.cmp td:last-child {
   border-inline-end: none;
 }
 
@@ -695,7 +705,8 @@ table.cmp th {
   color: var(--ink);
 }
 
-/* Flashcards */
+/* ---------- Flashcards ---------- */
+
 .flashcard {
   width: 100%;
   min-height: 240px;
@@ -732,7 +743,8 @@ table.cmp th {
   font-weight: 500;
 }
 
-/* Options / Quiz */
+/* ---------- Quiz options ---------- */
+
 .option {
   width: 100%;
   text-align: start;
@@ -748,6 +760,10 @@ table.cmp th {
   line-height: 1.6;
   cursor: pointer;
   transition: border-color 120ms ease, background 120ms ease;
+}
+
+.option:disabled {
+  cursor: default;
 }
 
 .option:hover:not(:disabled) {
@@ -791,7 +807,7 @@ table.cmp th {
   border-color: var(--accent);
 }
 
-/* Navigator Grid */
+/* Exam question map */
 .q-grid {
   display: flex;
   flex-wrap: wrap;
@@ -829,7 +845,8 @@ table.cmp th {
   border-color: var(--warn);
 }
 
-/* Form Controls */
+/* ---------- Form controls ---------- */
+
 .field {
   margin-bottom: 12px;
 }
@@ -842,7 +859,8 @@ table.cmp th {
   margin-bottom: 5px;
 }
 
-.input, .select {
+.input,
+.select {
   width: 100%;
   height: 42px;
   padding: 0 12px;
@@ -855,7 +873,8 @@ table.cmp th {
   transition: border-color 140ms ease;
 }
 
-.input:focus, .select:focus {
+.input:focus,
+.select:focus {
   border-color: var(--ink-secondary);
 }
 
@@ -878,69 +897,8 @@ table.cmp th {
   margin: 10px 0 6px;
 }
 
-/* Mobile Bottom Nav */
-.bottom-nav {
-  position: fixed;
-  bottom: 0;
-  inset-inline: 0;
-  z-index: 50;
-  background: var(--surface);
-  border-top: 1px solid var(--border);
-  display: flex;
-  justify-content: space-around;
-  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
-}
+/* ---------- Catalog and exam schedule ---------- */
 
-.bnav-btn {
-  flex: 1;
-  border: none;
-  background: transparent;
-  color: var(--ink-muted);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  padding: 5px 2px;
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-  border-radius: var(--radius-sm);
-  transition: color 140ms ease;
-}
-
-.bnav-btn.active {
-  color: var(--ink);
-}
-
-.bnav-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 22px;
-  border-radius: 999px;
-}
-
-.bnav-btn.active .bnav-icon {
-  background: var(--surface-subtle);
-}
-
-.site-footer {
-  text-align: center;
-  padding: 18px 0 4px;
-  font-size: 12px;
-  color: var(--ink-muted);
-}
-
-@media (min-width: 720px) {
-  .desktop-nav { display: flex; }
-  .bottom-nav { display: none; }
-  .main { padding: 28px 24px 48px; }
-  .subjects-grid { grid-template-columns: 1fr 1fr; }
-  .page-title { font-size: 28px; }
-}
-
-/* Track Catalog & Upcoming Subject Slots */
 .catalog-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -1047,6 +1005,74 @@ table.cmp th {
   color: var(--ink-secondary);
 }
 
+/* ---------- Mobile bottom nav ---------- */
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  inset-inline: 0;
+  z-index: 50;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-around;
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+}
+
+.bnav-btn {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 2px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: color 140ms ease;
+}
+
+.bnav-btn.active {
+  color: var(--ink);
+}
+
+.bnav-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 22px;
+  border-radius: 999px;
+}
+
+.bnav-btn.active .bnav-icon {
+  background: var(--surface-subtle);
+}
+
+.site-footer {
+  text-align: center;
+  padding: 18px 0 4px;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+/* ---------- Breakpoints ---------- */
+
 @media (min-width: 720px) {
+  .desktop-nav { display: flex; }
+  .bottom-nav { display: none; }
+  .main { padding: 28px 24px 48px; }
+  .subjects-grid,
   .catalog-grid { grid-template-columns: 1fr 1fr; }
+  .page-title { font-size: 28px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+  }
 }
